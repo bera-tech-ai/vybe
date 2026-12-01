@@ -3,9 +3,10 @@
  */
 
 import { AppRegistry } from 'react-native';
-import TrackPlayer from 'react-native-track-player';
+// Bisect step 3: import the track-player module ONLY (no service
+// registration) to split module-init from service-binding.
+import 'react-native-track-player';
 import { name as appName } from './app.json';
-import playbackService from './src/services/playbackService';
 
 let RootComponent;
 try {
@@ -39,4 +40,3 @@ try {
 }
 
 AppRegistry.registerComponent(appName, () => RootComponent);
-TrackPlayer.registerPlaybackService(() => playbackService);
