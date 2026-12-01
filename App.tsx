@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StatusBar, Text, View } from 'react-native';
+import { ScrollView, StatusBar, Text, View } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -21,6 +21,38 @@ import { restoreDownloads } from './src/services/downloadManager';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+
+// Shows any render/effect crash on screen (with its stack) instead of
+// the app silently closing, so the failure can be screenshotted and fixed.
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { error: Error | null }
+> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  render() {
+    if (this.state.error) {
+      const e = this.state.error;
+      return (
+        <View style={{ flex: 1, backgroundColor: '#101114', padding: 20, paddingTop: 60 }}>
+          <Text style={{ color: '#A855F7', fontSize: 20, fontWeight: '800', marginBottom: 12 }}>
+            VYBE hit a problem
+          </Text>
+          <ScrollView>
+            <Text style={{ color: '#FFFFFF', fontSize: 13 }}>
+              {String(e.message ?? e)}
+              {'\n\n'}
+              {String(e.stack ?? '')}
+            </Text>
+          </ScrollView>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const TAB_ICONS: Record<string, string> = {
   Home: '⌂',
@@ -86,6 +118,7 @@ export default function App() {
     },
   };
   return (
+    <ErrorBoundary>
     <SafeAreaProvider>
       <StatusBar
         barStyle={themeMode === 'dark' ? 'light-content' : 'dark-content'}
@@ -131,5 +164,6 @@ export default function App() {
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>
+    </ErrorBoundary>
   );
 }
